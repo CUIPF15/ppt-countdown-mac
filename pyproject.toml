@@ -1,0 +1,9 @@
+[project]
+name = "ppt-countdown-mac"
+version = "1.0.0"
+description = "macOS PPT/Keynote 悬浮透明倒计时小卡片（含双屏与手机遥控提词）"
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6>=6.6.0",
+    "pyobjc-framework-Cocoa>=10.0; sys_platform == 'darwin'",
+]

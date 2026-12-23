@@ -1,0 +1,78 @@
+name: Build macOS App
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: 打包 macOS 独立应用 (.app)
+    runs-on: macos-latest
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: 安装 Python 3.12 与项目依赖
+        run: |
+          uv python install 3.12
+          uv sync --python 3.12
+          uv pip install pyinstaller
+
+      - name: 使用 PyInstaller 打包 macOS .app
+        run: |
+          uv run pyinstaller \
+            --windowed \
+            --noconfirm \
+            --clean \
+            --name "PPT倒计时小卡片" \
+            --exclude-module PySide6.QtWebEngineCore \
+            --exclude-module PySide6.QtWebEngineWidgets \
+            --exclude-module PySide6.QtWebEngineQuick \
+            --exclude-module PySide6.QtWebChannel \
+            --exclude-module PySide6.QtQuick \
+            --exclude-module PySide6.QtQuickWidgets \
+            --exclude-module PySide6.QtQml \
+            --exclude-module PySide6.Qt3DCore \
+            --exclude-module PySide6.Qt3DRender \
+            --exclude-module PySide6.QtMultimedia \
+            --exclude-module PySide6.QtMultimediaWidgets \
+            --exclude-module PySide6.QtPdf \
+            --exclude-module PySide6.QtPdfWidgets \
+            --exclude-module PySide6.QtSql \
+            --exclude-module PySide6.QtCharts \
+            --exclude-module PySide6.QtGraphs \
+            --exclude-module PySide6.QtDesigner \
+            --exclude-module PySide6.QtTest \
+            --exclude-module PySide6.QtBluetooth \
+            --exclude-module PySide6.QtPositioning \
+            --exclude-module PySide6.QtSensors \
+            --exclude-module PySide6.QtSerialPort \
+            --exclude-module PySide6.QtRemoteObjects \
+            --exclude-module PySide6.QtScxml \
+            --exclude-module PySide6.QtStateMachine \
+            --exclude-module PySide6.QtTextToSpeech \
+            --exclude-module PySide6.QtWebSockets \
+            --exclude-module PySide6.QtXml \
+            --exclude-module PySide6.QtOpenGL \
+            --exclude-module PySide6.QtOpenGLWidgets \
+            --exclude-module PySide6.QtPrintSupport \
+            main.py
+
+      - name: 打包 .app 与使用说明为 ZIP
+        run: |
+          mkdir -p release_pkg
+          cp -R "dist/PPT倒计时小卡片.app" release_pkg/
+          cp "Mac使用说明.txt" release_pkg/
+          cd release_pkg
+          zip -r -y "../PPT倒计时小卡片-macOS.zip" .
+
+      - name: 上传构建产物供下载
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPT倒计时小卡片-macOS
+          path: PPT倒计时小卡片-macOS.zip
