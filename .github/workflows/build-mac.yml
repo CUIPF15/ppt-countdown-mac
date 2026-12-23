@@ -8,7 +8,7 @@ on:
 jobs:
   build-macos:
     name: 打包 macOS 独立应用 (.app)
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: 拉取代码
